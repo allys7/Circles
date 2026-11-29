@@ -1,5 +1,12 @@
 [
   {
+    "id": "phoebe-bridgers-concert",
+    "name": "Phoebe Bridgers concert",
+    "date": "2027-03-04",
+    "time": "19:30",
+    "timeZone": "America/Chicago"
+  },
+  {
     "id": "wedding",
     "name": "wedding yippee!!",
     "date": "2027-06-06",
