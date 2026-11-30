@@ -10,7 +10,7 @@ Circles is a React + TypeScript single-page app built with Vite. Luxon handles e
 
 Source map:
 
-- `src/App.tsx`: validates and sorts events, renders countdowns, and refreshes the clock every second and on focus/visibility changes.
+- `src/App.tsx`: validates and sorts events, renders the event tabs and the selected countdown, and refreshes the clock every second and on focus/visibility changes.
 - `src/events.json`: the persisted list of configured events.
 - `src/events.ts`: event types, validation, time-zone conversion, date formatting, and countdown arithmetic.
 - `src/theme.css`: shared color and font custom properties.
@@ -90,6 +90,12 @@ Enter each event in its own time zone, including daylight saving time. Visitors 
 Nonexistent spring clock-change times are rejected. Repeated autumn times consistently use the first occurrence. Preserve these rules when changing date logic; avoid relying on the visitor's local time zone to interpret event input.
 
 Events are sorted by target instant. Countdowns use 24-hour days and round remaining seconds up so zero means the event has actually arrived. At the target, every timer switches to **Time since** and counts completed seconds from zero using the same 24-hour days. Both modes follow the current clock, including when it moves backward.
+
+## Event tabs and selection
+
+With two or more events, a row of tabs across the top lists every event by name and local date, without countdowns. The selected event's full countdown appears centered below. On screens 480px wide or narrower, the tabs scroll sideways in one row instead of wrapping. With a single event the tabs are hidden, and with none the empty state appears.
+
+The page opens on the event named in the URL fragment (for example `#wedding`, the URL-encoded event `id`). Without one, or when it names no configured event, it opens on the next event that has not yet arrived, or the latest event when all have passed. The opening event is chosen once at load, so a countdown stays in view as it reaches **Time since**. Choosing a tab updates the fragment with `history.replaceState`, so a reload or a shared link keeps that event. The tabs follow the ARIA tabs pattern: only the selected tab is in the tab order, and Left/Right arrows (wrapping), Home, and End move between events.
 
 ## Event editor boundary
 
