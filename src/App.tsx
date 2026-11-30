@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useId, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import eventData from './events.json';
 import { countdown, elapsedSince, eventDateTime, formatEventDates, validateEvents, type CountdownEvent } from './events';
 
@@ -29,10 +29,43 @@ export default function App() {
     };
   }, []);
 
+  // Start on the event named in the URL, otherwise the next one still to come.
+  const [selectedId, setSelectedId] = useState(() => {
+    const requested = hashId();
+    return events.find((event) => event.id === requested)?.id
+      ?? events.find((event) => event.target > now)?.id
+      ?? events.at(-1)?.id;
+  });
+  const selected = events.find((event) => event.id === selectedId) ?? events[0];
+
+  useEffect(() => {
+    const followHash = () => {
+      const requested = hashId();
+      if (events.some((event) => event.id === requested)) setSelectedId(requested);
+    };
+    window.addEventListener('hashchange', followHash);
+    return () => window.removeEventListener('hashchange', followHash);
+  }, [events]);
+
+  const select = (id: string) => {
+    setSelectedId(id);
+    history.replaceState(null, '', `#${encodeURIComponent(id)}`);
+  };
+
   return (
     <>
       <main className="countdowns" aria-label="Circles">
-        {events.map((event) => <CountdownCard key={event.id} event={event} now={now} />)}
+        {events.length > 1 && selected && <EventTabs events={events} selectedId={selected.id} onSelect={select} />}
+        {selected && (
+          <div
+            className="event-panel"
+            id="event-panel"
+            role={events.length > 1 ? 'tabpanel' : undefined}
+            aria-labelledby={events.length > 1 ? tabId(selected.id) : undefined}
+          >
+            <CountdownCard key={selected.id} event={selected} now={now} />
+          </div>
+        )}
         {events.length === 0 && <p className="empty">No upcoming moments, just yet.</p>}
       </main>
       {EventEditor && <Suspense fallback={null}><EventEditor events={events} /></Suspense>}
@@ -40,8 +73,75 @@ export default function App() {
   );
 }
 
+function hashId() {
+  try {
+    return decodeURIComponent(window.location.hash.slice(1));
+  } catch {
+    return '';
+  }
+}
+
+const tabId = (id: string) => `tab-${encodeURIComponent(id)}`;
+
+type DisplayEvent = CountdownEvent & { target: number; dates: ReturnType<typeof formatEventDates> };
+
+interface EventTabsProps {
+  events: DisplayEvent[];
+  selectedId: string;
+  onSelect: (id: string) => void;
+}
+
+function EventTabs({ events, selectedId, onSelect }: EventTabsProps) {
+  const list = useRef<HTMLDivElement>(null);
+
+  // On narrow screens the tabs scroll sideways; bring the starting tab into view.
+  useEffect(() => {
+    const tab = list.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (tab && list.current) list.current.scrollLeft = tab.offsetLeft - list.current.offsetLeft - 16;
+  }, []);
+
+  const move = (event: KeyboardEvent) => {
+    const index = events.findIndex(({ id }) => id === selectedId);
+    const next = {
+      ArrowLeft: index - 1,
+      ArrowRight: index + 1,
+      Home: 0,
+      End: events.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const target = events[(next + events.length) % events.length];
+    onSelect(target.id);
+    document.getElementById(tabId(target.id))?.focus();
+  };
+
+  return (
+    <div className="event-tabs" role="tablist" aria-label="Events" ref={list} onKeyDown={move}>
+      {events.map((event) => {
+        const isSelected = event.id === selectedId;
+        return (
+          <button
+            key={event.id}
+            id={tabId(event.id)}
+            className="event-tab"
+            type="button"
+            role="tab"
+            aria-selected={isSelected}
+            aria-controls="event-panel"
+            tabIndex={isSelected ? 0 : -1}
+            onClick={() => onSelect(event.id)}
+          >
+            <span className="event-tab-name">{event.name}</span>
+            <time className="event-tab-date" dateTime={event.dates.local.dateTime}>{event.dates.local.label}</time>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 interface CountdownCardProps {
-  event: CountdownEvent & { target: number; dates: ReturnType<typeof formatEventDates> };
+  event: DisplayEvent;
   now: number;
 }
 

@@ -73,6 +73,7 @@ test('production is read-only and serves relative assets at a repository path', 
       const checkPage = async () => {
         await expect(page.getByRole('article', { name: event.name })).toBeVisible();
         await expect(page.getByRole('timer')).toBeVisible();
+        await expect(page.getByRole('tablist')).toHaveCount(0);
         await expect(page.getByRole('button', { name: 'Edit events' })).toHaveCount(0);
         await expect(page.locator('dialog')).toHaveCount(0);
         await expect(page.locator('.clock')).toHaveCSS('display', 'flex');

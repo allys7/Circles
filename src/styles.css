@@ -67,17 +67,62 @@ button {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 88px 0;
+  padding: 40px 0 64px;
+}
+
+/* The selected event, or the empty state, sits centered below the tabs. */
+.event-panel,
+.empty {
+  margin: auto 0;
 }
 
 .event {
   text-align: center;
-  padding: 54px 0 64px;
+  padding: 48px 0;
 }
 
-.event + .event {
-  border-top: 1px solid var(--color-divider);
+/* Event tabs */
+.event-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.event-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 18px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 10px 10px 0 0;
+  color: inherit;
+  background: transparent;
+}
+
+.event-tab:hover,
+.event-tab[aria-selected='true'] {
+  background-color: var(--color-selected);
+}
+
+.event-tab[aria-selected='true'] {
+  border-bottom-color: var(--color-text);
+}
+
+.event-tab-name {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.event-tab-date {
+  color: var(--color-muted);
+  font-size: 0.8rem;
 }
 
 .event h1 {
@@ -126,11 +171,10 @@ button {
 }
 
 .clock-label {
-  margin-top: 12px;
+  margin-top: 8px;
   color: var(--color-caption);
-  font-size: 0.66rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
 }
 
 /* Event status and empty state */
@@ -148,11 +192,39 @@ button {
 @media (max-width: 480px) {
   .countdowns {
     width: calc(100% - 32px);
-    padding: 64px 0;
+    padding: 16px 0 40px;
   }
 
   .event {
-    padding: 40px 0 48px;
+    padding: 32px 0;
+  }
+
+  /* Tabs scroll sideways, edge to edge, instead of wrapping. */
+  .event-tabs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 4px;
+    margin: 0 -16px;
+    padding: 0 16px 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .event-tab {
+    flex: none;
+    align-items: flex-start;
+    padding: 8px 12px;
+    border-radius: 8px 8px 0 0;
+  }
+
+  .event-tab-name {
+    font-size: 1.05rem;
+    white-space: nowrap;
+  }
+
+  .event-tab-date {
+    font-size: 0.75rem;
+    white-space: nowrap;
   }
 
   .event-date {
@@ -161,7 +233,7 @@ button {
   }
 
   .clock-label {
-    font-size: 0.57rem;
-    letter-spacing: 0.09em;
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
   }
 }
