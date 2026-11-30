@@ -99,7 +99,8 @@ button {
   padding: 10px 18px;
   border: 0;
   border-bottom: 2px solid transparent;
-  border-radius: 10px 10px 0 0;
+  --tab-radius: 10px;
+  border-radius: var(--tab-radius);
   color: inherit;
   background: transparent;
 }
@@ -111,6 +112,7 @@ button {
 
 .event-tab[aria-selected='true'] {
   border-bottom-color: var(--color-text);
+  border-radius: var(--tab-radius) var(--tab-radius) 0 0;
 }
 
 .event-tab-name {
@@ -214,7 +216,7 @@ button {
     flex: none;
     align-items: flex-start;
     padding: 8px 12px;
-    border-radius: 8px 8px 0 0;
+    --tab-radius: 8px;
   }
 
   .event-tab-name {
