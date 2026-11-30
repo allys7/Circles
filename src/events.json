@@ -1,7 +1,7 @@
 [
   {
-    "id": "phoebe-bridgers-concert",
-    "name": "Phoebe Bridgers concert",
+    "id": "phoebe-concert",
+    "name": "Phoebe concert",
     "date": "2027-03-04",
     "time": "19:30",
     "timeZone": "America/Chicago"
@@ -13,7 +13,7 @@
     "timeZone": "America/Chicago"
   },
   {
-    "id": "6431ad76-00be-4afb-99a5-1b0370f78a60",
+    "id": "big-change",
     "name": "our big change <3",
     "date": "2028-01-01",
     "timeZone": "America/Chicago"
