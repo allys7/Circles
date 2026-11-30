@@ -6,7 +6,7 @@ Keep `README.md` short and welcoming: explain what Circles does, show the app, a
 
 ## Project and architecture
 
-Circles is a React + TypeScript single-page app built with Vite. Luxon handles event time zones. The published app is entirely static: no server, accounts, database, runtime configuration, or browser local storage. Node and pnpm are development/build tools; visitors only need a browser with JavaScript enabled.
+Circles is a React + TypeScript single-page app built with Vite. Luxon handles event time zones. The published app is entirely static: no server, accounts, database, or runtime configuration. The only browser local storage is the password gate's optional "remember on this device" key (see **Password gate**). Node and pnpm are development/build tools; visitors only need a browser with JavaScript enabled.
 
 Source map:
 
@@ -17,6 +17,8 @@ Source map:
 - `src/styles.css`: document defaults and responsive countdown styles.
 - `src/EventEditor.tsx` and `src/editor.css`: development-only event editor.
 - `scripts/event-editor.ts`: Vite development middleware that writes the event file.
+- `scripts/encrypt-site.ts`: post-build step that encrypts the built app behind the site password.
+- `public/robots.txt`: asks all crawlers to skip the site.
 - `vite.config.ts`: validates event data, configures React and the event editor, and sets relative asset URLs.
 - `tests/countdown.test.ts`: countdown, date, validation, and daylight-saving behavior.
 - `tests/event-editor.test.ts`: event persistence and rejection of foreign or invalid writes.
@@ -132,9 +134,16 @@ Refresh `.github/screenshot.png` from a running production preview when the publ
 
 1. Push the project to a GitHub repository's `main` branch, including `pnpm-lock.yaml`.
 2. In **Settings > Pages > Build and deployment**, choose **GitHub Actions** as the source.
-3. The included workflow installs dependencies with `pnpm install --frozen-lockfile`, runs tests, builds, uploads `dist/`, and deploys to Pages. It runs on pushes to `main` and can also be started manually from Actions. Update the branch filter if the repository uses a different default branch.
+3. In **Settings > Secrets and variables > Actions**, add a repository secret named `SITE_PASSWORD` (at least 8 characters; a few random words is best). Deployments fail without it rather than publishing an unprotected page.
+4. The included workflow installs dependencies with `pnpm install --frozen-lockfile`, runs tests, builds, encrypts the page with `SITE_PASSWORD`, uploads `dist/`, and deploys to Pages. It runs on pushes to `main` and can also be started manually from Actions. Update the branch filter if the repository uses a different default branch.
 
 Vite's `base: './'` generates relative asset URLs, supporting both repository paths such as `https://username.github.io/repository/` and root/custom domains without hard-coding a repository name. No client-side router is used. GitHub Pages serves only `dist/`.
+
+### Password gate
+
+After `pnpm build`, the deploy workflow runs `node scripts/encrypt-site.ts`. It encrypts the built JavaScript and CSS with AES-GCM (key derived from `SITE_PASSWORD` with PBKDF2-SHA256, 600,000 iterations), embeds the ciphertext in `dist/index.html` behind a password form, and deletes the readable asset files. The page also carries a `noindex` robots meta tag, and `public/robots.txt` disallows all crawlers. Visitors who tick **Remember on this device** keep the derived key in local storage for 30 days; changing the password invalidates it. To try it locally: `pnpm build && SITE_PASSWORD=yourpassword node scripts/encrypt-site.ts && pnpm preview`.
+
+This protects the published page only. The repository is public, so `src/events.json` stays readable on GitHub unless the repository is made private.
 
 ### Sharing previews
 
@@ -143,6 +152,6 @@ Vite's `base: './'` generates relative asset URLs, supporting both repository pa
 ### Verify a hosted release
 
 1. Confirm GitHub Actions is the Pages source in repository settings. Find the run for the intended release commit and check that tests, build, artifact upload, and deployment succeeded. Open the HTTPS URL reported by that run's `github-pages` environment.
-2. Verify the configured events, chronological ordering, local dates and times, ticking countdowns, and absence of **Edit events**. Reload at the deployed path, check the browser console and network panel for errors, and inspect desktop and narrow mobile layouts. Repeat the smoke check in a second browser or on another device when practical.
+2. Confirm the password form appears, a wrong password is rejected, and the right one opens the app. Verify the configured events, chronological ordering, local dates and times, ticking countdowns, and absence of **Edit events**. Reload at the deployed path, check the browser console and network panel for errors, and inspect desktop and narrow mobile layouts. Repeat the smoke check in a second browser or on another device when practical.
 3. Check the README screenshot and the page's JavaScript-disabled message. Use local production verification for any write-endpoint checks.
 4. Record the deployment URL, commit SHA, workflow run, browsers checked, and any outstanding issues. If the intended commit has no successful deployment, identify the pending or failed step before reporting the release status.
